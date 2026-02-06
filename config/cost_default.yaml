@@ -1,0 +1,15 @@
+# 交易成本默认参数（可覆盖）
+commission_rate: 0.001
+slippage_bps: 5.0
+impact_coef: 0.1
+use_impact: false
+market_params:
+  crypto:
+    commission_rate: 0.001
+    slippage_bps: 5.0
+  stock_cn:
+    commission_rate: 0.0003
+    slippage_bps: 8.0
+  stock_us:
+    commission_rate: 0.0
+    slippage_bps: 3.0

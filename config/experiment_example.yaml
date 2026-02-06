@@ -1,0 +1,12 @@
+# 端到端实验示例配置
+# 使用方式: run_experiment_from_config("config/experiment_example.yaml")
+date_range:
+  - "2022-06-01"
+  - "2024-06-01"
+assets:
+  - BTCUSDT
+  - ETHUSDT
+  - AAPL
+signal_config_path: signal_example.yaml
+cost_config_path: cost_default.yaml
+# report_dir 可选，默认项目根/reports

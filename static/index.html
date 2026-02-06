@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>量化研究平台</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; max-width: 900px; }
+    a { color: #06c; }
+    .card { border: 1px solid #eee; padding: 1rem; margin: 1rem 0; border-radius: 8px; }
+    .experiments-list { list-style: none; padding: 0; }
+    .experiments-list li { padding: 0.5rem 0; border-bottom: 1px solid #eee; display: flex; gap: 1rem; align-items: center; }
+    .experiments-list li:last-child { border-bottom: none; }
+    .exp-id { font-weight: 500; }
+    .exp-meta { color: #666; font-size: 0.9rem; }
+    .loading { color: #666; }
+    .err { color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>研究级量化策略平台</h1>
+  <p>多资产日频研究、可复现流水线、模块化设计。</p>
+  <div class="card">
+    <h2>入口</h2>
+    <ul>
+      <li><a href="/docs">API 文档 (Swagger)</a></li>
+      <li><a href="/health">健康检查</a></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>最近实验</h2>
+    <div id="experiments-loading" class="loading">加载中…</div>
+    <ul id="experiments-list" class="experiments-list" style="display:none;"></ul>
+    <div id="experiments-error" class="err" style="display:none;"></div>
+  </div>
+  <div class="card">
+    <h2>主要 API</h2>
+    <ul>
+      <li><code>POST /api/data/load</code> — 加载数据</li>
+      <li><code>GET /api/experiments</code> — 实验列表</li>
+      <li><code>GET /api/experiments/compare?id_a=...&id_b=...</code> — 对比两实验</li>
+      <li><code>GET /api/experiments/{id}</code> — 查询实验元数据</li>
+      <li><code>POST /api/experiment/run</code> — 提交端到端实验</li>
+      <li><code>POST /api/backtest/run</code> — 提交回测</li>
+      <li><code>GET /reports/{experiment_id}</code> — 查看报告</li>
+    </ul>
+  </div>
+  <script>
+    (function() {
+      var loading = document.getElementById('experiments-loading');
+      var listEl = document.getElementById('experiments-list');
+      var errEl = document.getElementById('experiments-error');
+      fetch('/api/experiments?limit=20')
+        .then(function(r) { return r.json(); })
+        .then(function(items) {
+          loading.style.display = 'none';
+          if (!items || items.length === 0) {
+            listEl.innerHTML = '<li class="exp-meta">暂无实验记录。可通过 <code>POST /api/experiment/run</code> 或脚本运行。</li>';
+          } else {
+            items.forEach(function(exp) {
+              var li = document.createElement('li');
+              li.innerHTML = '<span class="exp-id">' + exp.experiment_id + '</span>' +
+                '<span class="exp-meta">' + (exp.created_at || '') + '</span>' +
+                '<a href="/api/experiments/' + exp.experiment_id + '">详情</a>' +
+                '<a href="/reports/' + exp.experiment_id + '">报告</a>';
+              listEl.appendChild(li);
+            });
+          }
+          listEl.style.display = 'block';
+        })
+        .catch(function(e) {
+          loading.style.display = 'none';
+          errEl.textContent = '加载实验列表失败: ' + (e.message || e);
+          errEl.style.display = 'block';
+        });
+    })();
+  </script>
+</body>
+</html>

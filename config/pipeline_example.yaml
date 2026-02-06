@@ -1,0 +1,15 @@
+# 流水线示例配置：实验参数
+# 一键运行：从拉取数据到写出研究层
+date_range:
+  - "2022-01-01"
+  - "2024-12-31"
+assets:
+  - BTCUSDT
+  - ETHUSDT
+  - AAPL
+fields:
+  - open
+  - high
+  - low
+  - close
+  - volume
